@@ -1,15 +1,19 @@
 import { useState } from "react";
-import type { Span } from "./types";
+import type { AnnotatedDocument, Span } from "./types";
 import { AnnotatedText } from "./display/AnnotatedText";
 import { EntityList } from "./display/EntityList";
 import { Legend } from "./display/Legend";
 import { TYPE_COLORS } from "./display/colors";
 import { entityText } from "./display/spans";
 import { SAMPLE_DOCS } from "./data/samples";
+import { FileControls } from "./io/FileControls";
 
 export default function App() {
+  // The samples plus any uploaded files. Kept in state so uploads (and later,
+  // Person B's edits) can change it.
+  const [docs, setDocs] = useState<AnnotatedDocument[]>(SAMPLE_DOCS);
   const [index, setIndex] = useState(0);
-  const doc = SAMPLE_DOCS[index];
+  const doc = docs[index];
 
   // Shared by the text and the entity list, so they stay in sync.
   const [hovered, setHovered] = useState<string[]>([]); // under the pointer right now
@@ -28,6 +32,12 @@ export default function App() {
     setSelected([]);
   }
 
+  // An uploaded file is added to the list and shown.
+  function addDocument(newDoc: AnnotatedDocument) {
+    setDocs([...docs, newDoc]);
+    switchDocument(docs.length);
+  }
+
   const selectedEntities = doc.entities.filter((e) => selected.includes(e.id));
 
   return (
@@ -35,15 +45,17 @@ export default function App() {
       <header className="app-header">
         <h1>Discontinuous NER annotator</h1>
         <label>
-          Sample document{" "}
+          Document{" "}
           <select value={index} onChange={(e) => switchDocument(Number(e.target.value))}>
-            {SAMPLE_DOCS.map((d, i) => (
-              <option key={d.id} value={i}>
-                {d.id}
+            {/* key is the index: the same file can be uploaded twice. */}
+            {docs.map((d, i) => (
+              <option key={i} value={i}>
+                {d.id ?? `document ${i + 1}`}
               </option>
             ))}
           </select>
         </label>
+        <FileControls doc={doc} onLoad={addDocument} />
       </header>
       <Legend typeColors={TYPE_COLORS} />
 
