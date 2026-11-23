@@ -4,8 +4,8 @@
 // replaces bytes that aren't valid UTF-8 with "�". Both would change the text
 // that every offset is counted in, without telling anyone.
 
-import { parseJson, parseTxt } from "./parse";
-import type { LoadResult } from "./validate";
+import { parseJson, parseTxt } from "./parse.ts";
+import type { LoadResult } from "./validate.ts";
 
 const BOM = "\uFEFF";
 

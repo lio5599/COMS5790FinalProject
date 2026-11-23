@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { decodeUtf8, loadFile } from "./readFile";
-import { checkExport, downloadName, exportJson } from "./exportJson";
-import type { AnnotatedDocument } from "../types";
+import { decodeUtf8, loadFile } from "./readFile.ts";
+import { checkExport, downloadName, exportJson } from "./exportJson.ts";
+import type { AnnotatedDocument } from "../types.ts";
 
 const file = (content: string | Uint8Array, name: string) => new File([content as BlobPart], name);
 

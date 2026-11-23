@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import type { AnnotatedDocument } from "../types";
-import { loadFile } from "./readFile";
-import { checkExport, downloadName, exportJson, saveTextFile } from "./exportJson";
-import { plural, type Issue } from "./validate";
+import type { AnnotatedDocument } from "../types.ts";
+import { loadFile } from "./readFile.ts";
+import { checkExport, downloadName, exportJson } from "./exportJson.ts";
+import { saveTextFile } from "./download.ts";
+import { plural, type Issue } from "./validate.ts";
 import "./FileControls.css";
 
 interface Props {

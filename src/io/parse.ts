@@ -1,6 +1,6 @@
 // Turns file contents (already decoded to a string) into a document.
 
-import { checkDocument, type LoadResult } from "./validate";
+import { checkDocument, type LoadResult } from "./validate.ts";
 
 /** File name without folders or extension: "data/post 12.json" → "post 12". */
 export function baseName(fileName: string): string {

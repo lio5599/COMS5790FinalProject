@@ -3,15 +3,15 @@
 // export → bytes in a File → loadFile → document.
 
 import { describe, expect, it } from "vitest";
-import { CADEC_TYPES, type AnnotatedDocument, type Entity, type Span } from "../types";
-import { SAMPLE_DOCS } from "../data/samples";
-import { entityText, sortEntities } from "../display/spans";
-import { assignLanes } from "../display/lanes";
-import { tokenize } from "../display/tokenize";
-import { exportJson } from "./exportJson";
-import { parseJson } from "./parse";
-import { loadFile } from "./readFile";
-import { splitsSurrogatePair } from "./offsets";
+import { CADEC_TYPES, type AnnotatedDocument, type Entity, type Span } from "../types.ts";
+import { SAMPLE_DOCS } from "../data/samples.ts";
+import { entityText, sortEntities } from "../display/spans.ts";
+import { assignLanes } from "../display/lanes.ts";
+import { tokenize } from "../display/tokenize.ts";
+import { exportJson } from "./exportJson.ts";
+import { parseJson } from "./parse.ts";
+import { loadFile } from "./readFile.ts";
+import { splitsSurrogatePair } from "./offsets.ts";
 
 /** Download then upload, through real bytes. */
 async function roundTrip(doc: AnnotatedDocument) {

@@ -7,10 +7,10 @@
 // - Each entity's "text" is rewritten from its spans, so it can never be stale.
 // - Entities stay in the order they're in; nothing is re-sorted.
 
-import type { AnnotatedDocument, Entity } from "../types";
-import { entityText } from "../display/spans";
-import { parseJson } from "./parse";
-import type { Issue } from "./validate";
+import type { AnnotatedDocument, Entity } from "../types.ts";
+import { entityText } from "../display/spans.ts";
+import { parseJson } from "./parse.ts";
+import type { Issue } from "./validate.ts";
 
 const DOC_KEYS = new Set(["id", "text", "entities"]);
 const ENTITY_KEYS = new Set(["id", "type", "spans", "text"]);
@@ -68,17 +68,4 @@ const EXPECTED_IN_VALID_FILES = new Set(["unknown-type", "extra-fields"]);
 export function checkExport(doc: AnnotatedDocument, json = exportJson(doc)): Issue[] {
   const result = parseJson(json, downloadName(doc));
   return [...result.errors, ...result.warnings].filter((i) => !EXPECTED_IN_VALID_FILES.has(i.code));
-}
-
-/** Makes the browser download `content` as a file. */
-export function saveTextFile(fileName: string, content: string, type = "application/json"): void {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  // Revoke after the click has been handled, so the download isn't cancelled.
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

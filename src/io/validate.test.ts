@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseJson } from "./parse";
-import type { LoadResult } from "./validate";
+import { parseJson } from "./parse.ts";
+import type { LoadResult } from "./validate.ts";
 
 // "I had muscle pain and fatigue after Lipitor."
 //  muscle = [6, 12], pain = [13, 17], fatigue = [22, 29], Lipitor = [36, 43]

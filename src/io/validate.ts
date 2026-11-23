@@ -13,9 +13,9 @@
 // every entity has a unique id with no spaces, a type, and at least one span;
 // spans are sorted, don't overlap or touch, and lie inside the text.
 
-import { CADEC_TYPES, type AnnotatedDocument, type Entity, type Span } from "../types";
-import { entityText } from "../display/spans";
-import { codePointToUtf16Table, lfToCrlfTable, splitsSurrogatePair } from "./offsets";
+import { CADEC_TYPES, type AnnotatedDocument, type Entity, type Span } from "../types.ts";
+import { entityText } from "../display/spans.ts";
+import { codePointToUtf16Table, lfToCrlfTable, splitsSurrogatePair } from "./offsets.ts";
 
 export interface Issue {
   severity: "error" | "warning";
