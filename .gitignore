@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# CADEC data and anything converted from it: the licence forbids redistribution
+private-data/
