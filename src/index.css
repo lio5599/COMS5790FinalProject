@@ -88,3 +88,65 @@ body {
   height: 10px;
   border-radius: 50%;
 }
+
+.header-controls {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.toolbar-btn {
+  padding: 4px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.toolbar-btn:hover {
+  background: #eee;
+}
+
+.undo-redo {
+  display: flex;
+  gap: 4px;
+}
+
+.undo-redo button {
+  padding: 4px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.undo-redo button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.undo-redo button:not(:disabled):hover {
+  background: #eee;
+}
+
+.status-bar {
+  background: #fffbe6;
+  border: 1px solid #e6d96e;
+  border-radius: 6px;
+  padding: 6px 12px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #6b5900;
+}
+
+.status-bar button {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+}
