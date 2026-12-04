@@ -8,28 +8,10 @@ import { entityText } from "./display/spans";
 import { SAMPLE_DOCS } from "./data/samples";
 import { useAnnotation, snapToWords } from "./annotation/useAnnotation";
 import { Popup } from "./annotation/Popup";
-
-function downloadJson(doc: AnnotatedDocument) {
-  const out: AnnotatedDocument = {
-    id: doc.id,
-    text: doc.text,
-    entities: doc.entities.map((e) => ({
-      id: e.id,
-      type: e.type,
-      spans: e.spans,
-      text: e.spans.map(([s, end]) => doc.text.slice(s, end)).join(" ... "),
-    })),
-  };
-  const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${doc.id ?? "annotations"}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
+import { FileControls } from "./io/FileControls";
 
 export default function App() {
+  // The samples plus any uploaded files. Kept in state so uploads can add to it.
   const [documents, setDocuments] = useState<AnnotatedDocument[]>(SAMPLE_DOCS);
   const [index, setIndex] = useState(0);
   const baseDoc = documents[index];
@@ -47,7 +29,6 @@ export default function App() {
   const [addFragmentTo, setAddFragmentTo] = useState<string | null>(null);
 
   const textRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   function switchDocument(i: number) {
     setIndex(i);
@@ -58,42 +39,11 @@ export default function App() {
     setAddFragmentTo(null);
   }
 
-  function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const content = reader.result as string;
-      let newDoc: AnnotatedDocument;
-      if (file.name.endsWith(".json")) {
-        try {
-          const parsed = JSON.parse(content);
-          newDoc = {
-            id: parsed.id ?? file.name.replace(/\.json$/, ""),
-            text: parsed.text ?? "",
-            entities: Array.isArray(parsed.entities) ? parsed.entities : [],
-          };
-        } catch {
-          alert("Invalid JSON file.");
-          return;
-        }
-      } else {
-        newDoc = {
-          id: file.name.replace(/\.[^.]+$/, ""),
-          text: content,
-          entities: [],
-        };
-      }
-      setDocuments((prev) => [...prev, newDoc]);
-      setIndex(documents.length);
-      setHovered([]);
-      setSelected([]);
-      setPopupMode(null);
-      setPopupPos(null);
-      setAddFragmentTo(null);
-    };
-    reader.readAsText(file);
-    e.target.value = "";
+  // A file loaded by FileControls (already checked by src/io/validate) is
+  // added to the list and shown.
+  function addDocument(newDoc: AnnotatedDocument) {
+    setDocuments((prev) => [...prev, newDoc]);
+    switchDocument(documents.length);
   }
 
   const handleMouseUp = useCallback(() => {
@@ -163,26 +113,15 @@ export default function App() {
           <label>
             Document{" "}
             <select value={index} onChange={(e) => switchDocument(Number(e.target.value))}>
+              {/* key is the index: the same file can be uploaded twice. */}
               {documents.map((d, i) => (
-                <option key={`${d.id}-${i}`} value={i}>
-                  {d.id}
+                <option key={i} value={i}>
+                  {d.id ?? `document ${i + 1}`}
                 </option>
               ))}
             </select>
           </label>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".txt,.json"
-            style={{ display: "none" }}
-            onChange={handleFileUpload}
-          />
-          <button className="toolbar-btn" onClick={() => fileInputRef.current?.click()}>
-            Upload
-          </button>
-          <button className="toolbar-btn" onClick={() => downloadJson(doc)}>
-            Download JSON
-          </button>
+          <FileControls doc={doc} onLoad={addDocument} />
           <span className="undo-redo">
             <button disabled={!ann.canUndo} onClick={ann.undoAction} title="Undo (Ctrl+Z)">
               Undo
