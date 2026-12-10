@@ -20,7 +20,7 @@ interface Report {
 }
 
 /**
- * Upload (.txt or .json) and Download (.json) buttons, plus a small panel
+ * Upload (.txt, .json or .docx) and Download (.json) buttons, plus a small panel
  * listing any problems found. The panel floats in the corner, so it doesn't
  * change the page layout.
  */
@@ -81,12 +81,12 @@ export function FileControls({ doc, onLoad }: Props) {
       <input
         ref={inputRef}
         type="file"
-        accept=".txt,.json,text/plain,application/json"
+        accept=".txt,.json,.docx,text/plain,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         hidden
         onChange={(e) => void handleFile(e)}
       />
       <button type="button" onClick={() => inputRef.current?.click()}>
-        Upload .txt / .json
+        Upload .txt / .json / .docx
       </button>
       <button type="button" onClick={handleDownload}>
         Download .json

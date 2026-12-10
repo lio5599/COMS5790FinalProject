@@ -70,4 +70,26 @@ export const SAMPLE_DOCS: AnnotatedDocument[] = [
       { id: "T18", type: "Drug", spans: [[466, 473]], text: "Crestor" },
     ],
   },
+  {
+    // Spanish, to show the tool isn't limited to English (accents, "ñ").
+    // Spanish puts the describing word after the noun, so a shared noun often
+    // makes a discontinuous entity: "calambres musculares y abdominales" is
+    // muscle cramps (T5) and abdominal cramps (T6 = calambres … abdominales).
+    id: "sample-5-spanish",
+    text:
+      "Empecé a tomar Lipitor hace un mes para el colesterol alto. Desde entonces tengo dolor en los músculos " +
+      "y en las articulaciones, calambres musculares y abdominales, y mucho cansancio.\n" +
+      "Mi médico me cambió a Crestor y ahora solo tengo náuseas por la mañana.",
+    entities: [
+      { id: "T1", type: "Drug", spans: [[15, 22]], text: "Lipitor" },
+      { id: "T2", type: "Disease", spans: [[43, 58]], text: "colesterol alto" },
+      { id: "T3", type: "ADR", spans: [[81, 102]], text: "dolor en los músculos" },
+      { id: "T4", type: "ADR", spans: [[81, 86], [105, 126]], text: "dolor … en las articulaciones" },
+      { id: "T5", type: "ADR", spans: [[128, 148]], text: "calambres musculares" },
+      { id: "T6", type: "ADR", spans: [[128, 137], [151, 162]], text: "calambres … abdominales" },
+      { id: "T7", type: "ADR", spans: [[172, 181]], text: "cansancio" },
+      { id: "T8", type: "Drug", spans: [[205, 212]], text: "Crestor" },
+      { id: "T9", type: "ADR", spans: [[232, 239]], text: "náuseas" },
+    ],
+  },
 ];
