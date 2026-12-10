@@ -35,7 +35,8 @@ describe("loadFile", () => {
 
   it("accepts upper-case extensions and refuses other file types", async () => {
     expect((await loadFile(file("hi", "POST.TXT"))).doc?.text).toBe("hi");
-    expect((await loadFile(file("hi", "post.docx"))).errors[0].code).toBe("unsupported-file");
+    expect((await loadFile(file("hi", "post.pdf"))).errors[0].code).toBe("unsupported-file");
+    expect((await loadFile(file("hi", "post.doc"))).errors[0].code).toBe("old-word-file");
     expect((await loadFile(file("hi", "txt"))).errors[0].code).toBe("unsupported-file");
   });
 });
