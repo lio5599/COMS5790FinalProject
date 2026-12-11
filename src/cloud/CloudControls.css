@@ -1,0 +1,153 @@
+/* Same look as the Upload / Download buttons next to it. */
+.cloud-controls {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cloud-controls > button {
+  padding: 4px 10px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cloud-controls > button:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.cloud-controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The "My documents" panel drops down under the buttons. */
+.cloud-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  width: min(340px, calc(100vw - 2rem));
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+  font-size: 14px;
+}
+
+.cloud-account {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 2px 4px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  color: #5f5e5a;
+}
+
+.cloud-account span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cloud-link {
+  flex: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: #1a5fb4;
+  cursor: pointer;
+}
+
+.cloud-link:hover {
+  text-decoration: underline;
+}
+
+.cloud-empty {
+  margin: 6px 4px;
+  color: #5f5e5a;
+}
+
+.cloud-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cloud-list li {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.cloud-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cloud-open:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.cloud-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cloud-meta {
+  font-size: 12px;
+  color: #5f5e5a;
+}
+
+.cloud-delete {
+  flex: none;
+  align-self: center;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: #5f5e5a;
+  cursor: pointer;
+}
+
+.cloud-delete:hover:not(:disabled) {
+  background: rgba(179, 38, 30, 0.08);
+  color: #b3261e;
+}
+
+.cloud-delete.confirm {
+  background: #b3261e;
+  color: #fff;
+}
+
+/* Cloud messages use the Upload/Download message style and corner
+   (.file-report in FileControls.css), shown on top if both appear at once. */
+.cloud-report {
+  z-index: 11;
+}

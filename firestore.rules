@@ -1,0 +1,14 @@
+// Firestore security rules for SpanBridge cloud save.
+// The same rules are published in the Firebase console (Firestore → Rules);
+// this copy keeps them in the repo and is what the local emulator uses.
+// If you change them, publish the change in the console too.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each signed-in user can read and write only their own documents.
+    match /users/{userId}/documents/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

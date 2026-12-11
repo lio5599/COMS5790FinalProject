@@ -9,6 +9,7 @@ import { SAMPLE_DOCS } from "./data/samples";
 import { useAnnotation, snapToWords } from "./annotation/useAnnotation";
 import { Popup } from "./annotation/Popup";
 import { FileControls } from "./io/FileControls";
+import { CloudControls } from "./cloud/CloudControls";
 
 export default function App() {
   // The samples plus any uploaded files. Kept in state so uploads can add to it.
@@ -122,6 +123,7 @@ export default function App() {
             </select>
           </label>
           <FileControls doc={doc} onLoad={addDocument} />
+          <CloudControls doc={doc} onLoad={addDocument} />
           <span className="undo-redo">
             <button disabled={!ann.canUndo} onClick={ann.undoAction} title="Undo (Ctrl+Z)">
               Undo
