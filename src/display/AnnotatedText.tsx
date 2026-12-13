@@ -29,6 +29,12 @@ interface Props {
    * - Clicking anywhere else gives [].
    */
   onEntityClick?: (ids: string[]) => void;
+  /**
+   * Called instead of onEntityClick when the click lands on a word (or an
+   * underline under it), so a single click can pick the word: its span, the
+   * entities the pointer is on (as for onEntityClick), and the word's element.
+   */
+  onWordClick?: (span: Span, entityIds: string[], element: HTMLElement) => void;
   /** Scroll this entity into view. Pass a new object each time ({ id: "T5" }) to scroll again. */
   scrollTo?: { id: string } | null;
 }
@@ -53,6 +59,7 @@ export function AnnotatedText({
   pendingSpans,
   onEntityHover,
   onEntityClick,
+  onWordClick,
   scrollTo,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -147,7 +154,13 @@ export function AnnotatedText({
   function handleClick(e: MouseEvent) {
     // A drag that selected text is Person B's (creating an entity), not a click.
     if (window.getSelection()?.toString()) return;
-    onEntityClick?.(idsAt(e.target));
+    const ids = idsAt(e.target);
+    const word = e.target instanceof Element ? e.target.closest<HTMLElement>(".token[data-start]") : null;
+    if (word && onWordClick) {
+      onWordClick([Number(word.dataset.start), Number(word.dataset.end)], ids, word);
+      return;
+    }
+    onEntityClick?.(ids);
   }
 
   return (
