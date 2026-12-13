@@ -1,12 +1,13 @@
-import { useState, useCallback, useRef } from "react";
-import type { AnnotatedDocument } from "./types";
+import { useState, useCallback, useEffect, useRef } from "react";
+import type { AnnotatedDocument, Span } from "./types";
 import { AnnotatedText } from "./display/AnnotatedText";
 import { EntityList } from "./display/EntityList";
 import { Legend } from "./display/Legend";
 import { TYPE_COLORS } from "./display/colors";
 import { entityText } from "./display/spans";
 import { SAMPLE_DOCS } from "./data/samples";
-import { useAnnotation, snapToWords } from "./annotation/useAnnotation";
+import { useAnnotation } from "./annotation/useAnnotation";
+import { spanFromRange } from "./annotation/selection";
 import { Popup } from "./annotation/Popup";
 import { FileControls } from "./io/FileControls";
 import { CloudControls } from "./cloud/CloudControls";
@@ -47,42 +48,65 @@ export default function App() {
     switchDocument(documents.length);
   }
 
+  // True right after a drag was turned into a fragment, so the click the
+  // browser fires at the end of that drag isn't taken as a second pick.
+  const justSelected = useRef(false);
+
+  // Puts picked words to use: a new fragment for the entity being edited, or
+  // the start (or next piece) of a new entity, with the type popup under it.
+  const pickSpan = useCallback(
+    (span: Span, anchor: DOMRect) => {
+      if (addFragmentTo) {
+        ann.addFragment(addFragmentTo, span);
+        setAddFragmentTo(null);
+        setPopupMode(null);
+        setPopupPos(null);
+        return;
+      }
+      ann.addPending(span);
+      setPopupPos({ x: anchor.left, y: anchor.bottom });
+      setPopupMode("create");
+    },
+    [ann, addFragmentTo],
+  );
+
+  // A drag over the text. Every word with a selected letter counts, so the
+  // drag may start or end on a space or past the end of a line. Listening on
+  // the whole page means letting go outside the text area still works.
   const handleMouseUp = useCallback(() => {
     const sel = window.getSelection();
-    if (!sel || sel.isCollapsed || !sel.toString().trim()) return;
-    if (!textRef.current) return;
-
+    const container = textRef.current;
+    if (!sel || sel.isCollapsed || sel.rangeCount === 0 || !container) return;
     const range = sel.getRangeAt(0);
-    const startEl = findTokenElement(range.startContainer);
-    const endEl = findTokenElement(range.endContainer);
-    if (!startEl || !endEl) return;
-
-    const rawStart = Number(startEl.dataset.start);
-    const rawEnd = Number(endEl.dataset.end);
-    if (isNaN(rawStart) || isNaN(rawEnd) || rawStart >= rawEnd) return;
-
-    const snapped = snapToWords(textRef.current, rawStart, rawEnd);
-    if (!snapped) return;
-
-    sel.removeAllRanges();
+    if (!range.intersectsNode(container)) return; // text selected somewhere else on the page
+    const span = spanFromRange(container, range);
+    if (!span) return;
     const rect = range.getBoundingClientRect();
+    sel.removeAllRanges();
+    justSelected.current = true;
+    pickSpan(span, rect);
+  }, [pickSpan]);
 
-    if (addFragmentTo) {
-      ann.addFragment(addFragmentTo, snapped);
-      setAddFragmentTo(null);
-      setPopupMode(null);
-      setPopupPos(null);
+  useEffect(() => {
+    document.addEventListener("mouseup", handleMouseUp);
+    return () => document.removeEventListener("mouseup", handleMouseUp);
+  }, [handleMouseUp]);
+
+  // A single click on a word picks it, like dragging over it, when the word
+  // isn't annotated yet or an entity is being built. Clicking an annotated
+  // word otherwise opens that entity, as before.
+  function handleWordClick(span: Span, ids: string[], word: HTMLElement) {
+    if (justSelected.current) {
+      justSelected.current = false;
       return;
     }
-
-    ann.addPending(snapped);
-    setPopupPos({ x: rect.left, y: rect.bottom });
-    setPopupMode("create");
-  }, [ann, addFragmentTo]);
-
-  function findTokenElement(node: Node): HTMLElement | null {
-    const el = node instanceof Element ? node : node.parentElement;
-    return el?.closest<HTMLElement>("[data-start][data-end]") ?? null;
+    const building = addFragmentTo !== null || ann.pending.length > 0;
+    if (building || ids.length === 0) {
+      if (popupMode === "edit") ann.startEditing(null);
+      pickSpan(span, word.getBoundingClientRect());
+      return;
+    }
+    handleEntityClick(ids);
   }
 
   function handleEntityClick(ids: string[]) {
@@ -136,22 +160,37 @@ export default function App() {
       </header>
       <Legend typeColors={TYPE_COLORS} />
 
-      {addFragmentTo && (
+      {addFragmentTo ? (
         <div className="status-bar">
-          Select text to add a fragment to entity {addFragmentTo}.{" "}
+          Click a word or drag over text to add a fragment to entity {addFragmentTo}.{" "}
           <button onClick={() => { setAddFragmentTo(null); setPopupMode(null); }}>Cancel</button>
         </div>
+      ) : (
+        ann.pending.length > 0 &&
+        popupMode === null && (
+          <div className="status-bar">
+            Click a word or drag over text to add the next fragment.{" "}
+            <button onClick={() => ann.cancelPending()}>Cancel</button>
+          </div>
+        )
       )}
 
       <div className="workspace">
-        <section ref={textRef} onMouseUp={handleMouseUp}>
+        <section ref={textRef} onMouseDown={() => (justSelected.current = false)}>
           <AnnotatedText
             doc={doc}
             typeColors={TYPE_COLORS}
             highlighted={highlighted}
             pendingSpans={ann.pending}
             onEntityHover={setHovered}
-            onEntityClick={handleEntityClick}
+            onEntityClick={(ids) => {
+              if (justSelected.current) {
+                justSelected.current = false;
+                return;
+              }
+              handleEntityClick(ids);
+            }}
+            onWordClick={handleWordClick}
             scrollTo={scrollTo}
           />
         </section>

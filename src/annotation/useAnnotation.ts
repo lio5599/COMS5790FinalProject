@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import type { AnnotatedDocument, Entity, Span } from "../types";
+import { mergeSpans } from "./selection";
 
 export interface AnnotationState {
   doc: AnnotatedDocument;
@@ -91,9 +92,15 @@ export function useAnnotation(initialDoc: AnnotatedDocument) {
     return () => window.removeEventListener("keydown", handler);
   }, [undoAction, redoAction]);
 
-  const addPending = useCallback((span: Span) => {
-    setPending((p) => [...p, span].sort((a, b) => a[0] - b[0]));
-  }, []);
+  // Picking a word twice adds it once, and neighbouring picks join up
+  // ("feet" + "were" + "swollen" becomes "feet were swollen").
+  const text = initialDoc.text;
+  const addPending = useCallback(
+    (span: Span) => {
+      setPending((p) => mergeSpans(text, [...p, span]));
+    },
+    [text],
+  );
 
   const cancelPending = useCallback(() => {
     setPending([]);
@@ -129,11 +136,11 @@ export function useAnnotation(initialDoc: AnnotatedDocument) {
     (id: string, span: Span) => {
       pushState(
         entities.map((e) =>
-          e.id === id ? { ...e, spans: [...e.spans, span].sort((a, b) => a[0] - b[0]) } : e,
+          e.id === id ? { ...e, spans: mergeSpans(text, [...e.spans, span]) } : e,
         ),
       );
     },
-    [entities, pushState],
+    [entities, pushState, text],
   );
 
   const removeFragment = useCallback(
